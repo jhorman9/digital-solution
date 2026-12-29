@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import {
   date,
+  projectDate,
   phaseLabels,
   priorityLabels,
   statusLabels,
@@ -135,11 +136,11 @@ export default async function ProjectDetail({
               <div className="date-pair">
                 <div>
                   <small>Inicio</small>
-                  <strong>{date(p.startDate)}</strong>
+                  <strong>{projectDate(p.startDate)}</strong>
                 </div>
                 <div>
                   <small>Entrega</small>
-                  <strong>{date(p.dueDate)}</strong>
+                  <strong>{projectDate(p.dueDate)}</strong>
                 </div>
               </div>
               <form action={updateProjectPhase} className="inline-form">
@@ -217,7 +218,7 @@ export default async function ProjectDetail({
                       {task.title}
                       <small>
                         {phaseLabels[task.phase as keyof typeof phaseLabels]}
-                        {task.dueDate ? ` · vence ${date(task.dueDate)}` : ""}
+                        {task.dueDate ? ` · vence ${projectDate(task.dueDate)}` : ""}
                       </small>
                     </span>
                     <input type="hidden" name="id" value={task.id} />
@@ -341,7 +342,7 @@ export default async function ProjectDetail({
                     <strong>{deliverable.name}</strong>
                     <span>
                       {deliverable.dueDate
-                        ? date(deliverable.dueDate)
+                        ? projectDate(deliverable.dueDate)
                         : "Sin fecha"}
                     </span>
                     {deliverable.url && (

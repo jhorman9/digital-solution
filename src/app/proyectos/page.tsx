@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import {
-  date,
+  projectDate,
+  projectWindow,
   phaseLabels,
   priorityLabels,
   serviceOptions,
@@ -35,7 +36,7 @@ export default async function Proyectos({
     }),
     db.client.findMany({ where: { archived: false } }),
   ]);
-  const today = new Date();
+  const { today, next } = projectWindow();
   const projects = allProjects.filter((project: any) => {
     const services = Array.isArray(project.services) ? project.services : [];
     const statusMatch =
@@ -44,7 +45,11 @@ export default async function Proyectos({
         ? ["IN_PROGRESS", "IN_REVIEW"].includes(project.status)
         : q.status === "overdue"
           ? project.status !== "COMPLETED" && new Date(project.dueDate) < today
-          : project.status === q.status);
+          : q.status === "upcoming"
+            ? project.status !== "COMPLETED" &&
+              new Date(project.dueDate) >= today &&
+              new Date(project.dueDate) < next
+            : project.status === q.status);
     return (
       (!q.client || project.clientId === q.client) &&
       (!q.service || services.includes(q.service)) &&
@@ -181,7 +186,7 @@ export default async function Proyectos({
                           }
                         </span>
                       </td>
-                      <td data-label="Entrega">{date(project.dueDate)}</td>
+                      <td data-label="Entrega">{projectDate(project.dueDate)}</td>
                       <td data-label="Acciones">
                         <ProjectActions id={project.id} name={project.name} archived={showingArchived} />
                       </td>

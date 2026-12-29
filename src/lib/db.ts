@@ -56,7 +56,7 @@ type Where = {
   archived?: boolean;
   clientId?: string;
   status?: string | { in?: string[]; not?: string };
-  dueDate?: { lt?: Date };
+  dueDate?: { gte?: Date; lt?: Date };
 };
 type DbAdapter = {
   client: {
@@ -120,6 +120,10 @@ function whereSql(w: Where = {}) {
       a.push("status <> ?");
       v.push(w.status.not);
     }
+  }
+  if (w.dueDate?.gte) {
+    a.push("dueDate >= ?");
+    v.push(w.dueDate.gte);
   }
   if (w.dueDate?.lt) {
     a.push("dueDate < ?");

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import AppShell from "../components/AppShell";
-import { date, serviceOptions } from "@/lib/labels";
+import { projectDate, serviceOptions } from "@/lib/labels";
 
 export default async function Cronograma({
   searchParams,
@@ -80,7 +80,7 @@ export default async function Cronograma({
             <h2>Duración de proyectos</h2>
             {projects.length ? (
               <span>
-                {date(min)} — {date(max)}
+                {projectDate(min)} — {projectDate(max)}
               </span>
             ) : null}
           </div>
@@ -103,8 +103,8 @@ export default async function Cronograma({
                         <strong>{project.name}</strong>
                       </Link>
                       <span>
-                        {project.client?.name} · {date(project.startDate)} —{" "}
-                        {date(project.dueDate)}
+                        {project.client?.name} · {projectDate(project.startDate)} —{" "}
+                        {projectDate(project.dueDate)}
                       </span>
                     </div>
                     <Link

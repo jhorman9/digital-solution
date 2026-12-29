@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import AppShell from "../components/AppShell";
-import { serviceOptions } from "@/lib/labels";
+import { projectWindow, serviceOptions } from "@/lib/labels";
 
 export default async function Calendario({
   searchParams,
@@ -9,9 +9,9 @@ export default async function Calendario({
   searchParams: Promise<{ month?: string; client?: string; service?: string }>;
 }) {
   const q = await searchParams;
-  const selected = q.month ? new Date(`${q.month}-01T12:00:00`) : new Date();
-  const year = selected.getFullYear();
-  const month = selected.getMonth();
+  const selected = q.month ? new Date(`${q.month}-01T00:00:00Z`) : projectWindow().today;
+  const year = selected.getUTCFullYear();
+  const month = selected.getUTCMonth();
   const [projects, clients] = await Promise.all([
     db.project.findMany({
       include: { client: true, tasks: true, followUps: true },
@@ -33,8 +33,8 @@ export default async function Calendario({
   const monthLabel = new Intl.DateTimeFormat("es-PA", {
     month: "long",
     year: "numeric",
-    timeZone: "America/Panama",
-  }).format(new Date(year, month, 1));
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(year, month, 1)));
   const monthValue = `${year}-${String(month + 1).padStart(2, "0")}`;
   const previous = new Date(year, month - 1, 1);
   const next = new Date(year, month + 1, 1);
@@ -147,9 +147,9 @@ export default async function Calendario({
                       .filter((event: any) => {
                         const eventDate = new Date(event.date);
                         return (
-                          eventDate.getFullYear() === year &&
-                          eventDate.getMonth() === month &&
-                          eventDate.getDate() === day
+                          eventDate.getUTCFullYear() === year &&
+                          eventDate.getUTCMonth() === month &&
+                          eventDate.getUTCDate() === day
                         );
                       })
                       .map((event: any, eventIndex: number) => (
