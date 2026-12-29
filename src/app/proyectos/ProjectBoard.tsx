@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, type DragEvent } from "react";
 import { updateProjectStatus } from "../actions";
-import { date, phaseLabels, statusLabels } from "@/lib/labels";
+import { projectDate, phaseLabels, statusLabels } from "@/lib/labels";
 
 type P = {
   id: string;
@@ -98,7 +98,7 @@ export default function ProjectBoard({ projects }: { projects: P[] }) {
                 <p>{project.client.name}</p>
                 <div className="card-foot">
                   <span>{phaseLabels[project.phase]}</span>
-                  <span>{date(project.dueDate)}</span>
+                  <span>{projectDate(project.dueDate)}</span>
                 </div>
                 <select
                   aria-label={`Estado de ${project.name}`}

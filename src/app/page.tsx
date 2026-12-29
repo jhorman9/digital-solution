@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import {
-  date,
+  projectDate,
+  projectWindow,
+  dateKey,
   money,
   phaseLabels,
   priorityLabels,
@@ -12,18 +14,6 @@ import { requireAuth } from "@/lib/auth";
 import AppShell from "./components/AppShell";
 import PrivateMoney from "./components/PrivateMoney";
 
-function dateKey(value: Date | string) {
-  if (typeof value === "string") return value.slice(0, 10);
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: "America/Panama",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(value);
-  const get = (type: string) =>
-    parts.find((part) => part.type === type)?.value || "";
-  return `${get("year")}-${get("month")}-${get("day")}`;
-}
 function addDays(key: string, days: number) {
   const value = new Date(`${key}T00:00:00Z`);
   value.setUTCDate(value.getUTCDate() + days);
@@ -40,9 +30,8 @@ function totalExpenses(expenses: any[]) {
 
 export default async function Home() {
   await requireAuth();
-  const now = new Date();
-  const next = new Date(now);
-  next.setDate(now.getDate() + 7);
+  const { today: now, next } = projectWindow();
+  const today = now.toISOString().slice(0, 10);
   const [clients, active, overdue, upcoming, projects, payments, expenses] =
     await Promise.all([
       db.client.count({ where: { archived: false } }),
@@ -53,13 +42,12 @@ export default async function Home() {
         where: { dueDate: { lt: now }, status: { not: "COMPLETED" } },
       }),
       db.project.count({
-        where: { status: { not: "COMPLETED" }, dueDate: { lt: next } },
+        where: { status: { not: "COMPLETED" }, dueDate: { gte: now, lt: next } },
       }),
       db.project.findMany({ include: { client: true, tasks: true }, take: 20 }),
       db.payment.findMany(),
       db.expense.findMany(),
     ]);
-  const today = dateKey(new Date());
   const monday = addDays(
     today,
     -(new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7,
@@ -244,7 +232,7 @@ export default async function Home() {
                   />
                 </div>
                 <div className="project-meta">
-                  <span>{date(project.dueDate)}</span>
+                  <span>{projectDate(project.dueDate)}</span>
                   <span
                     className={`status-dot ${statusTone[project.status as keyof typeof statusTone]}`}
                   >
